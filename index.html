@@ -228,7 +228,7 @@
         ],
         isLiked: false,
         views: 2847,
-        auctionEndTime: new Date(Date.now() + 30 * 1000), // Changed from 120 seconds to 30 seconds
+        auctionEndTime: new Date(Date.now() + 30 * 1000),
         isAuctionActive: true,
         userWallet: 'يوسف',
         isTimerContentVisible: true,
@@ -326,6 +326,10 @@
         
         elements.reservedFundsDisplay.textContent = `${totalBidded.toLocaleString()} TND`;
         elements.userBalanceDisplay.textContent = `${availableBalance.toLocaleString()} TND`;
+
+        // Update the placeholder text
+        const nextBidAmount = state.currentBid + 1;
+        elements.bidAmountInput.placeholder = `الحد الأدنى: ${nextBidAmount.toLocaleString()}`;
 
         if (!state.isAuctionActive) {
             elements.placeBidBtn.disabled = true;
