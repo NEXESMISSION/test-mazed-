@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مزاد مباشر</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #ffffff;
+        }
+
+        /* Timer Styles */
+        .timer-container {
+            border-radius: 0.75rem;
+            padding: 0.75rem 1.25rem;
+            text-align: center;
+            font-weight: 600;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .timer-green { background-color: #d1fae5; color: #065f46; }
+        .timer-yellow { background-color: #fef3c7; color: #92400e; }
+        .timer-red { background-color: #fee2e2; color: #991b1b; }
+
+        /* Auction End Alert Style */
+        .auction-end-alert {
+            background-color: #fef2f2;
+            border: 2px solid #ef4444;
+            color: #b91c1c;
+            padding: 1.5rem;
+            border-radius: 1rem;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        /* Reusable Popup Styles */
+        .overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            backdrop-filter: blur(8px);
+            background: rgba(0,0,0,0.4);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s, visibility 0.3s;
+        }
+        .overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .popup {
+            background: #ffffff;
+            padding: 2rem;
+            border-radius: 1.5rem;
+            max-width: 450px;
+            width: 90%;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.25);
+            text-align: center;
+            transform: scale(0.9);
+            transition: transform 0.3s;
+        }
+        .overlay.active .popup {
+            transform: scale(1);
+        }
+    </style>
+</head>
+<body class="p-0">
+
+    <div class="max-w-7xl mx-auto p-2 md:p-8 min-h-screen">
+        <!-- Main Content with a single container -->
+        <div class="space-y-6">
+            <!-- Image Container -->
+            <div class="relative group h-64 md:h-96 w-full rounded-2xl overflow-hidden bg-gray-100 shadow-lg">
+                <img id="item-image" src="https://archicgi.com/wp-content/uploads/2023/08/best-angles-for-real-estate-rendering-shots.jpg" alt="Abstract Background" class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" onerror="this.onerror=null;this.src='https://placehold.co/800x800/e5e7eb/4b5563?text=Image+Not+Found';" />
+
+                <!-- Logo positioned on top of the image -->
+                <div class="absolute top-4 left-4 z-10 w-24 h-24 md:w-32 md:h-32 rounded-2xl overflow-hidden bg-white shadow-lg">
+                    <img src="https://i.ibb.co/KpVXdRG9/459279692-907587088073691-400628220378730618-n-removebg-preview-1.png" alt="MAZED Logo" class="w-full h-full object-contain p-0">
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="absolute top-4 right-4 flex gap-2">
+                    <button id="like-btn" class="w-10 h-10 flex items-center justify-center rounded-full backdrop-blur-sm bg-white/90 hover:bg-white shadow-lg transition-all duration-200 text-gray-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+                    </button>
+                    <button id="share-btn" class="w-10 h-10 flex items-center justify-center rounded-full backdrop-blur-sm bg-white/90 hover:bg-white shadow-lg text-gray-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><circle cx="18" cy="5" r="3"/><path d="M8.59 12.51L15.42 16.49"/><circle cx="5" cy="12" r="3"/><path d="M18.59 11.49L8.41 7.51"/><circle cx="18" cy="19" r="3"/></svg>
+                    </button>
+                </div>
+
+                <!-- Views Counter -->
+                <div class="absolute bottom-4 left-4 flex items-center gap-1 px-3 py-1 rounded-full backdrop-blur-sm bg-black/50 text-white text-sm">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    <span id="views-count">2,847</span>
+                </div>
+            </div>
+
+            <!-- Main Bidding and History container -->
+            <div class="mt-6 p-6 md:p-8 rounded-2xl bg-white shadow-lg grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Time Remaining Moved Here -->
+                <div id="auction-timer-wrapper" class="col-span-full mb-4">
+                    <div id="auction-timer" class="timer-container">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <div class="flex items-center gap-1">
+                            <span class="text-sm opacity-75">الوقت المتبقي:</span>
+                            <span id="timer-display" class="font-mono font-semibold text-lg"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Left Column - Bidding Interface -->
+                <div class="space-y-6">
+                    <!-- Current Bid Display -->
+                    <div class="bg-gradient-to-br from-blue-50 to-indigo-50 p-5 rounded-xl border border-blue-100">
+                        <p class="text-blue-600 mb-1 text-sm md:text-base">أعلى عرض حالي</p>
+                        <div class="flex items-baseline gap-2">
+                            <span id="current-bid" class="text-xl md:text-2xl font-bold text-blue-700"></span>
+                            <span class="text-sm md:text-lg text-blue-600">TND</span>
+                        </div>
+                    </div>
+
+                    <!-- User Balance -->
+                    <div class="bg-gray-50 p-4 rounded-xl border border-gray-200">
+                        <div class="flex items-center justify-between mb-2">
+                            <div class="flex items-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 text-gray-600"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4a1 1 0 0 1-1 1h-3a1 1 0 0 0 0 2h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H9.83a2 2 0 0 0 0-4H19a1 1 0 0 0 1 1Z"/><path d="M22 15a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-4Z"/></svg>
+                                <span class="font-medium text-gray-700">الرصيد المتاح</span>
+                            </div>
+                            <span id="user-balance" class="font-bold text-lg md:text-xl text-gray-900"></span>
+                        </div>
+                        <div id="reserved-funds-container" class="flex items-center justify-between text-sm">
+                            <span class="text-gray-500">الأموال المحجوزة (إجمالي العروض)</span>
+                            <span id="reserved-funds" class="text-orange-600 font-medium"></span>
+                        </div>
+                        <a href="#" class="inline-flex items-center gap-1 text-blue-600 hover:text-blue-700 text-sm p-0 h-auto">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 ml-1"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
+                            أضف المزيد من الأموال
+                        </a>
+                    </div>
+
+                    <!-- Bid Input -->
+                    <div class="space-y-4">
+                        <div>
+                            <label for="bid-amount" class="block text-sm font-medium text-gray-700 mb-2">عرضك (TND)</label>
+                            <input id="bid-amount-input" type="number" class="w-full pl-4 py-3 border-2 border-gray-300 rounded-xl text-lg font-semibold focus:outline-none focus:border-blue-500 transition text-right" placeholder="الحد الأدنى: 1,201">
+                        </div>
+
+                        <div>
+                            <label for="bid-note" class="block text-sm font-medium text-gray-700 mb-2">ملاحظة اختيارية</label>
+                            <textarea id="bid-note-input" rows="2" class="w-full p-3 border-2 border-gray-300 rounded-xl resize-none focus:outline-none focus:border-blue-500 transition text-right" placeholder="أخبر المزايدين الآخرين عن سبب تقديمك للعرض..."></textarea>
+                        </div>
+
+                        <div id="error-message" class="hidden text-red-600 text-sm bg-red-50 p-3 rounded-lg border border-red-200"></div>
+                        <div id="timer-extended-message" class="hidden text-green-600 text-sm bg-green-50 p-3 rounded-lg border border-green-200">
+                             تم تمديد وقت المزاد!
+                        </div>
+
+                        <button id="place-bid-btn" class="w-full flex items-center justify-center bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition transform">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 ml-2"><path d="M14 13V9a1 1 0 0 0-1-1H9.89a1 1 0 0 0-.68.27l-5.2 5.3c-.56.56-.25 1.73.74 1.73h.94c.42 0 .64.21.94.48l1.7 2.05a1 1 0 0 0 1.63.17l2.85-4.41c.2-.3.33-.66.33-1.05z"/><path d="M19 13v-2a1 1 0 0 0-1-1H15.89c-.6-.62-1.65-1.04-2.73-1.25a7.48 7.48 0 0 0-2.3.06c-1.39.2-2.72.7-3.9 1.45"/><path d="M12 22v-3.32a.9.9 0 0 0-.08-.4l-1.92-2.88a1 1 0 0 1-.36-.78v-1.12"/><path d="M22 17a2 2 0 0 1-2 2h-1c-.72 0-1.3-.28-1.74-.72L12 13"/></svg>
+                            قدم عرضا
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Bid History on side of bidding interface on desktop -->
+                <div class="space-y-3 pt-6 lg:pt-0">
+                    <h3 class="flex items-center gap-2 text-lg font-semibold text-gray-800">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 ml-2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        سجل العروض
+                    </h3>
+                    <div id="bid-history-container" class="space-y-2"></div>
+                </div>
+            </div>
+
+            <!-- Status Messages -->
+            <div id="auction-end-message" class="mt-8 text-center hidden">
+                <div class="bg-gray-100 text-gray-700 py-6 px-4 rounded-xl shadow-inner border border-gray-200">
+                    <div class="flex flex-col items-center justify-center gap-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="w-10 h-10 text-gray-400">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M18.364 18.364A9 9 0 0 0 5.636 5.636m12.728 12.728A9 9 0 0 1 5.636 5.636m12.728 12.728L5.636 5.636" />
+                        </svg>
+                        <h2 class="text-xl font-bold text-red-500">انتهى المزاد!</h2>
+                        <p class="text-lg font-medium text-gray-600">هذا المزاد قد انتهى بالفعل.</p>
+                        <span id="winner-info" class="text-sm text-gray-500 mt-2"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+<!-- Reusable Popup/Modal -->
+<div id="popup-overlay" class="overlay">
+    <div class="popup space-y-4">
+        <h2 id="popup-title" class="text-2xl font-bold text-gray-800"></h2>
+        <p id="popup-message" class="text-gray-600 text-sm"></p>
+        <div id="popup-content"></div>
+        <button id="popup-confirm-btn" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 rounded-xl transition transform">
+            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-5 h-5 ml-2 inline-block align-middle"><path d="M20 6 9 17l-5-5"/></svg>
+            تأكيد
+        </button>
+    </div>
+</div>
+
+<script>
+    // --- State Management ---
+    const state = {
+        currentBid: 1200,
+        totalFunds: 10000,
+        bids: [
+            { id: '1', amount: 1200, bidder: 'خالد', timestamp: new Date(Date.now() - 300000), note: 'قطعة فنية رائعة!' },
+            { id: '2', amount: 1000, bidder: 'ليلى', timestamp: new Date(Date.now() - 600000), note: 'عرض ممتاز!' },
+            { id: '3', amount: 800, bidder: 'فارس', timestamp: new Date(Date.now() - 900000), note: 'سعرها سيرتفع في المستقبل القريب!' }
+        ],
+        isLiked: false,
+        views: 2847,
+        auctionEndTime: new Date(Date.now() + 30 * 1000), // Changed from 120 seconds to 30 seconds
+        isAuctionActive: true,
+        userWallet: 'يوسف',
+        isTimerContentVisible: true,
+        hasAuctionEnded: false,
+    };
+
+    // --- DOM Elements ---
+    const elements = {
+        currentBidDisplay: document.getElementById('current-bid'),
+        userBalanceDisplay: document.getElementById('user-balance'),
+        reservedFundsContainer: document.getElementById('reserved-funds-container'),
+        reservedFundsDisplay: document.getElementById('reserved-funds'),
+        bidAmountInput: document.getElementById('bid-amount-input'),
+        bidNoteInput: document.getElementById('bid-note-input'),
+        errorMessage: document.getElementById('error-message'),
+        placeBidBtn: document.getElementById('place-bid-btn'),
+        bidHistoryContainer: document.getElementById('bid-history-container'),
+        auctionEndMessage: document.getElementById('auction-end-message'),
+        winnerInfo: document.getElementById('winner-info'),
+        likeBtn: document.getElementById('like-btn'),
+        shareBtn: document.getElementById('share-btn'),
+        timerDisplay: document.getElementById('timer-display'),
+        auctionTimerContainer: document.getElementById('auction-timer'),
+        auctionTimerWrapper: document.getElementById('auction-timer-wrapper'),
+        popupOverlay: document.getElementById('popup-overlay'),
+        popupTitle: document.getElementById('popup-title'),
+        popupMessage: document.getElementById('popup-message'),
+        popupContent: document.getElementById('popup-content'),
+        popupConfirmBtn: document.getElementById('popup-confirm-btn'),
+        timerExtendedMessage: document.getElementById('timer-extended-message')
+    };
+
+    // --- Utility Functions ---
+    const formatBidder = (bidder) => {
+        // Since bidders are now names, we can simply return the name.
+        // We keep the old logic for potential future use with wallet addresses.
+        if (bidder.length <= 8) {
+            return bidder;
+        }
+        return `${bidder.slice(0, 4)}...${bidder.slice(-4)}`;
+    };
+
+    const formatTime = (date) => {
+        return date.toLocaleTimeString('ar-EG', {
+            hour: '2-digit',
+            minute: '2-digit'
+        });
+    };
+
+    const formatCountdown = (minutes, seconds) => {
+        return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    };
+
+    // --- Popup Functions ---
+    const showPopup = (type, data = {}) => {
+        elements.popupOverlay.classList.add('active');
+        elements.popupContent.innerHTML = '';
+        elements.popupConfirmBtn.onclick = () => hidePopup();
+
+        if (type === 'auctionEnd') {
+            const winner = data.winner;
+            elements.popupTitle.textContent = "انتهى المزاد!";
+            elements.popupMessage.innerHTML = `تهانينا للفائز، <span class="font-bold text-blue-600">${winner.bidder}</span>، بعرض نهائي قدره <span class="font-bold text-blue-600">${winner.amount.toLocaleString()} TND</span>!`;
+            
+            const contentHTML = `
+                <textarea id="auction-end-note-input" rows="3" class="w-full p-3 border-2 border-gray-300 rounded-xl resize-none focus:outline-none focus:border-blue-500 transition text-right" placeholder="قل شيئا لطيفا للفائز..."></textarea>
+            `;
+            elements.popupContent.innerHTML = contentHTML;
+            elements.popupConfirmBtn.textContent = 'تأكيد';
+
+        } else if (type === 'auctionEndedInfo') {
+            elements.popupTitle.textContent = "انتهى المزاد";
+            elements.popupMessage.textContent = "لقد انتهى هذا المزاد بالفعل. لا يمكن تقديم المزيد من العروض.";
+            elements.popupConfirmBtn.textContent = 'موافق';
+        } else if (type === 'insufficientFunds') {
+            elements.popupTitle.textContent = "أموال غير كافية";
+            elements.popupMessage.textContent = "ليس لديك رصيد كافٍ لتقديم هذا العرض.";
+            elements.popupConfirmBtn.textContent = 'موافق';
+        }
+    };
+
+    const hidePopup = () => {
+        elements.popupOverlay.classList.remove('active');
+    };
+
+    // --- Render Functions ---
+    const renderBiddingInterface = () => {
+        elements.currentBidDisplay.textContent = state.currentBid.toLocaleString();
+        
+        // Calculate the total amount of money the user has bid
+        const totalBidded = state.bids.filter(b => b.bidder === state.userWallet).reduce((sum, bid) => sum + bid.amount, 0);
+        
+        // The available balance is the total funds minus the total amount bid
+        const availableBalance = state.totalFunds - totalBidded;
+        
+        elements.reservedFundsDisplay.textContent = `${totalBidded.toLocaleString()} TND`;
+        elements.userBalanceDisplay.textContent = `${availableBalance.toLocaleString()} TND`;
+
+        if (!state.isAuctionActive) {
+            elements.placeBidBtn.disabled = true;
+            elements.placeBidBtn.textContent = 'انتهى المزاد';
+            elements.placeBidBtn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
+            elements.placeBidBtn.classList.add('bg-gray-700', 'hover:bg-gray-700', 'cursor-not-allowed', 'opacity-70');
+            elements.bidAmountInput.disabled = true;
+            elements.bidNoteInput.disabled = true;
+            const winner = state.bids.length > 0 ? state.bids[0] : null;
+            if (winner) {
+                elements.winnerInfo.textContent = `• الفائز: ${formatBidder(winner.bidder)} بـ ${winner.amount.toLocaleString()} TND`;
+            }
+        } else {
+            elements.placeBidBtn.classList.remove('bg-gray-700', 'hover:bg-gray-700', 'cursor-not-allowed', 'opacity-70');
+            elements.placeBidBtn.classList.add('bg-blue-600', 'hover:bg-blue-700');
+            elements.placeBidBtn.textContent = 'قدم عرضا';
+            elements.placeBidBtn.disabled = false;
+            elements.bidAmountInput.disabled = false;
+            elements.bidNoteInput.disabled = false;
+        }
+    };
+
+    const renderBidHistory = () => {
+        elements.bidHistoryContainer.innerHTML = '';
+        if (state.bids.length === 0) {
+            elements.bidHistoryContainer.innerHTML = `
+                <div class="text-center py-8 text-gray-500">
+                    <p>لا يوجد عروض حتى الآن. كن أول من يزايد!</p>
+                </div>`;
+            return;
+        }
+
+        state.bids.sort((a, b) => b.timestamp - a.timestamp).forEach((bid, index) => {
+            const bidElement = document.createElement('div');
+            const isHighestBid = index === 0;
+            const bidClass = isHighestBid ? 'bg-blue-50 border-blue-200 shadow-sm' : 'bg-gray-50 border-gray-200';
+            bidElement.className = `p-4 rounded-xl border transition-all duration-200 hover:shadow-sm ${bidClass}`;
+
+            const noteHtml = bid.note ? `<p class="text-sm text-gray-600 italic bg-white p-2 rounded-lg mt-2">"${bid.note}"</p>` : '';
+
+            bidElement.innerHTML = `
+                <div class="flex items-center justify-between mb-2">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4 text-white"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                        </div>
+                        <div>
+                            <p class="font-medium text-gray-900">${formatBidder(bid.bidder)}</p>
+                            <p class="text-sm text-gray-500">${formatTime(bid.timestamp)}</p>
+                        </div>
+                    </div>
+                    <div class="text-right">
+                        <p class="font-bold text-lg text-blue-600">${bid.amount.toLocaleString()} TND</p>
+                        ${isHighestBid ? '<span class="inline-block px-2 py-1 text-xs bg-green-100 text-green-700 rounded-full mt-1">أعلى عرض</span>' : ''}
+                    </div>
+                </div>
+                ${noteHtml}`;
+            elements.bidHistoryContainer.appendChild(bidElement);
+        });
+    };
+
+    const renderTimer = () => {
+        const now = new Date().getTime();
+        const distance = state.auctionEndTime.getTime() - now;
+
+        if (distance > 0) {
+            const minutes = Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60));
+            const seconds = Math.floor((distance % (1000 * 60)) / 1000);
+            elements.timerDisplay.textContent = formatCountdown(minutes, seconds);
+            elements.auctionTimerWrapper.classList.remove('hidden');
+            elements.auctionEndMessage.classList.add('hidden');
+
+            const totalSeconds = distance / 1000;
+            elements.auctionTimerContainer.classList.remove('timer-green', 'timer-yellow', 'timer-red');
+            if (totalSeconds > 10) { // Green until 10 seconds
+                elements.auctionTimerContainer.classList.add('timer-green');
+            } else if (totalSeconds > 0) { // Red for the last 10 seconds
+                elements.auctionTimerContainer.classList.add('timer-red');
+            } else { // Yellow is no longer used for a specific range as the red state is the final countdown
+                elements.auctionTimerContainer.classList.add('timer-red');
+            }
+        } else {
+            state.isAuctionActive = false;
+            elements.auctionTimerWrapper.classList.add('hidden');
+            elements.auctionEndMessage.classList.remove('hidden');
+            
+            if (!state.hasAuctionEnded) {
+                state.hasAuctionEnded = true;
+                const winner = state.bids.length > 0 ? state.bids[0] : null;
+                if (winner) {
+                    showPopup('auctionEnd', { winner });
+                } else {
+                    showPopup('auctionEndedInfo');
+                }
+            }
+        }
+    };
+
+    // --- Event Handlers ---
+    const handlePlaceBid = () => {
+        const amount = parseFloat(elements.bidAmountInput.value);
+        const note = elements.bidNoteInput.value;
+
+        elements.errorMessage.classList.add('hidden');
+        elements.timerExtendedMessage.classList.add('hidden');
+
+        if (!state.isAuctionActive) {
+            showPopup('auctionEndedInfo');
+            return;
+        }
+        
+        const totalBidded = state.bids.filter(b => b.bidder === state.userWallet).reduce((sum, bid) => sum + bid.amount, 0);
+        const availableBalance = state.totalFunds - totalBidded;
+
+        if (isNaN(amount) || amount <= state.currentBid) {
+            elements.errorMessage.textContent = 'يجب أن يكون العرض أعلى من العرض الحالي.';
+            elements.errorMessage.classList.remove('hidden');
+            return;
+        }
+        
+        // This check is now against the new available balance
+        if (amount > availableBalance) {
+            showPopup('insufficientFunds');
+            return;
+        }
+        
+        // Check if the bid is placed in the last 10 seconds of the auction
+        const remainingTime = state.auctionEndTime.getTime() - new Date().getTime();
+        if (remainingTime < 10000) {
+            state.auctionEndTime = new Date(state.auctionEndTime.getTime() + 10000);
+            elements.timerExtendedMessage.classList.remove('hidden');
+            setTimeout(() => {
+                elements.timerExtendedMessage.classList.add('hidden');
+            }, 5000); // Hide the message after 5 seconds
+        }
+
+        const newBid = {
+            id: Date.now().toString(),
+            amount,
+            bidder: state.userWallet,
+            timestamp: new Date(),
+            note
+        };
+
+        state.bids = [newBid, ...state.bids];
+        state.currentBid = amount;
+        
+        elements.bidAmountInput.value = '';
+        elements.bidNoteInput.value = '';
+        
+        renderAll();
+    };
+
+    const handleToggleLike = () => {
+        state.isLiked = !state.isLiked;
+        if (state.isLiked) {
+            elements.likeBtn.classList.add('text-red-500', 'bg-red-50');
+            elements.likeBtn.firstElementChild.classList.add('fill-current');
+        } else {
+            elements.likeBtn.classList.remove('text-red-500', 'bg-red-50');
+            elements.likeBtn.firstElementChild.classList.remove('fill-current');
+        }
+    };
+
+    const handleShare = () => {
+        if (navigator.share) {
+            navigator.share({
+                title: 'مزاد مباشر',
+                text: 'اطلع على هذا العنصر المذهل للمزاد!',
+                url: window.location.href
+            });
+        } else {
+            navigator.clipboard.writeText(window.location.href);
+        }
+    };
+    
+    const renderAll = () => {
+        renderBiddingInterface();
+        renderBidHistory();
+        renderTimer();
+    };
+
+    // --- Initial Setup ---
+    window.onload = () => {
+        renderAll();
+        setInterval(renderTimer, 1000);
+    };
+
+    // Event listeners
+    elements.placeBidBtn.addEventListener('click', handlePlaceBid);
+    elements.likeBtn.addEventListener('click', handleToggleLike);
+    elements.shareBtn.addEventListener('click', handleShare);
+</script>
+
+</body>
+</html>
